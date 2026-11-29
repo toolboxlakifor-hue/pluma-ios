@@ -1,0 +1,20 @@
+workflows:
+  ios-unsigned:
+    name: Build Unsigned iOS IPA
+    instance_type: mac_mini_m2
+    scripts:
+      - name: Install dependencies and setup Capacitor
+        script: |
+          npm install
+          npx cap init "Pluma" "com.pluma.app" --web-dir=www
+          npx cap add ios
+          npx cap sync ios
+      - name: Build unsigned IPA
+        script: |
+          cd ios/App
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          mkdir -p Payload
+          cp -r build/Release-iphoneos/App.app Payload/
+          zip -r ../../Pluma.ipa Payload
+    artifacts:
+      - Pluma.ipa
